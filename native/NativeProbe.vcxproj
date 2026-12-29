@@ -5,16 +5,16 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration"><ConfigurationType>DynamicLibrary</ConfigurationType><PlatformToolset>v142</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseOfMfc>Dynamic</UseOfMfc><UseDebugLibraries>false</UseDebugLibraries></PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <PropertyGroup><ExampleDir>$(CaxaCrxSdk)\ObjectCRX_Samples\Chapter01_HelloWorld\Hello1</ExampleDir><OutDir>$(MSBuildThisFileDirectory)..\build\native-2027\</OutDir><IntDir>$(OutDir)obj\</IntDir><TargetName>CaxaNativeControl</TargetName><TargetExt>.crx</TargetExt></PropertyGroup>
+  <PropertyGroup><CaxaVersion Condition="'$(CaxaVersion)'==''">2025</CaxaVersion><ExampleDir>$(CaxaCrxSdk)\ObjectCRX_Samples\Chapter01_HelloWorld\Hello1</ExampleDir><OutDir>$(MSBuildThisFileDirectory)..\build\native-$(CaxaVersion)\</OutDir><IntDir>$(OutDir)obj\</IntDir><TargetName>CaxaNativeControl</TargetName><TargetExt>.crx</TargetExt></PropertyGroup>
   <ItemDefinitionGroup>
-    <ClCompile><AdditionalIncludeDirectories>$(ExampleDir);$(CaxaCrxSdk)\Inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories><PreprocessorDefinitions>_WINDOWS;_WIN64;_AFXEXT;_CCRXAPP;NDEBUG;_WIN32_WINNT=0x0A00;WINVER=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions><RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary><PrecompiledHeader>NotUsing</PrecompiledHeader><ExceptionHandling>Sync</ExceptionHandling></ClCompile>
+    <ClCompile><AdditionalIncludeDirectories>$(ExampleDir);$(CaxaCrxSdk)\Inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories><PreprocessorDefinitions>_WINDOWS;_WIN64;_AFXEXT;_CCRXAPP;CAXA_CRX_$(CaxaVersion);NDEBUG;_WIN32_WINNT=0x0A00;WINVER=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions><RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary><PrecompiledHeader>NotUsing</PrecompiledHeader><ExceptionHandling>Sync</ExceptionHandling></ClCompile>
     <Link><AdditionalLibraryDirectories>$(CaxaCrxSdk)\Lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories><AdditionalDependencies>Crx.lib;CrxDb.lib;CrxEdApi.lib;CrxGe.lib;CrxGi.lib;CrxUi.lib;CrxSpt.lib;OleAut32.lib;%(AdditionalDependencies)</AdditionalDependencies><SubSystem>Windows</SubSystem><TargetMachine>MachineX64</TargetMachine></Link>
   </ItemDefinitionGroup>
   <ItemGroup><ClCompile Include="$(ExampleDir)\Hello1.cpp" /><ClCompile Include="bridge.cpp" /><ClCompile Include="circle_probe.cpp" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="ProbeToolchain" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('$(ExampleDir)\Hello1.vcxproj') Or !Exists('$(CaxaCrxSdk)\Lib\CrxDb.lib')" Text="Missing CAXA 2027 x64 CRX SDK and Hello1 example." />
-    <Error Condition="'$(Platform)|$(PlatformToolset)' != 'x64|v142'" Text="The CAXA 2027 target requires v142 / x64." />
+    <Error Condition="!Exists('$(ExampleDir)\Hello1.vcxproj') Or !Exists('$(CaxaCrxSdk)\Lib\CrxDb.lib')" Text="Missing CAXA $(CaxaVersion) x64 CRX SDK and Hello1 example." />
+    <Error Condition="'$(Platform)|$(PlatformToolset)' != 'x64|v142'" Text="The CAXA $(CaxaVersion) target requires v142 / x64." />
     <Error Condition="!Exists('$(VCToolsInstallDir)bin\Hostx64\x64\cl.exe') And !Exists('$(VCToolsInstallDir)bin\Hostx86\x64\cl.exe')" Text="MSVC v142 x64 compiler not found." />
     <Error Condition="!Exists('$(VCToolsInstallDir)atlmfc\include\afxwin.h') Or !Exists('$(VCToolsInstallDir)atlmfc\lib\x64\mfc140u.lib')" Text="MFC for v142 x64 development headers or libraries not found." />
     <Error Condition="!Exists('$(WindowsSdkDir)Include\$(TargetPlatformVersion)\um\Windows.h') Or !Exists('$(WindowsSdkDir)Lib\$(TargetPlatformVersion)\um\x64\kernel32.lib')" Text="Windows 10 SDK headers or x64 libraries not found." />

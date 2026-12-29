@@ -252,14 +252,34 @@ void callouts(std::ostringstream& out, CRxDbBlockTableRecord& space) {
         const std::unique_ptr<CRxDbEntity, Close> hold(entity);
         auto number = CRxDbPartNo::cast(entity);
         if (!number) continue;
-        int n = number->getPartItemCount();
-        if (n < 0 || n > 512) throw QueryError{"invalid_part_number_count"};
         if (groups++) out << ',';
         out << '[';
+#if defined(CAXA_CRX_2025)
+        // CAXA 2025 CRX SDK does not expose CRxDbPartNo::getPartItemCount/getPartItemTxtAt.
+        // Extract callout labels via CRxDbEntity::explode(), matching design.inc's displayed_numbers().
+        CRxDbVoidPtrArray objects;
+        const auto exploded = number->explode(objects);
+        if (objects.length() < 0 || objects.length() > 4096) throw QueryError{"invalid_part_number_count"};
+        int texts = 0;
+        for (int i = 0; i < objects.length(); ++i) {
+            const std::unique_ptr<CRxDbEntity, Close> part(static_cast<CRxDbEntity*>(objects[i]));
+            if (!part || exploded != CDraft::eOk) continue;
+            if (auto text = CRxDbText::cast(part.get())) {
+                if (texts++) out << ',';
+                out << quote(text->textString());
+            } else if (auto mtext = CRxDbMText::cast(part.get())) {
+                if (texts++) out << ',';
+                out << quote(mtext->contents());
+            }
+        }
+#else
+        int n = number->getPartItemCount();
+        if (n < 0 || n > 512) throw QueryError{"invalid_part_number_count"};
         for (int i = 0; i < n; ++i) {
             if (i) out << ',';
             out << quote(number->getPartItemTxtAt(i));
         }
+#endif
         out << ']';
         check_size(out);
     }
