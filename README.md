@@ -3,10 +3,17 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Standard-8A2BE2?style=for-the-badge" alt="MCP" />
-  <img src="https://img.shields.io/badge/CAD-CAXA%202027-blue?style=for-the-badge" alt="CAXA" />
+  <img src="https://img.shields.io/badge/CAD-CAXA%202025%20%7C%202027-blue?style=for-the-badge" alt="CAXA" />
   <img src="https://img.shields.io/badge/Standard-GB%2FT%2014665-green?style=for-the-badge" alt="GB Standard" />
   <img src="https://img.shields.io/badge/License-MITNC--1.0-yellow?style=for-the-badge" alt="License" />
 </p>
+
+> **CAXA 2025 x64 适配说明（本 Fork）**：本仓库 fork 自 `Kenrohoro-hub/caxa-mcp`，已针对 **CAXA CAD 电子图板 2025 x64（`25.0`）** 完成源码与构建脚本适配（兼容 2025 / 2027）：
+> - `caxa_mcp/native.py`：宿主主版本号检查放宽为支持 `25`（CAXA 2025）与 `27`（CAXA 2027）；
+> - `caxa_mcp/caxa_controller.py`：优先通过 `CAXA_PATH` 与注册表自动定位本机最高版本 `CDRAFT_M.exe`（默认支持 `2025` / `2027`）；
+> - `native/circle_probe.cpp`：针对 CAXA 2025 CRX SDK 缺少 `CRxDbPartNo::getPartItemCount`/`getPartItemTxtAt` 的差异，在 `CAXA_CRX_2025` 编译宏下改用 `CRxDbEntity::explode()` 提取序号文本，与其余 87 项 CRX API 保持完全一致；
+> - `native/build.ps1` & `native/NativeProbe.vcxproj`：支持 Windows 内置 PowerShell 5.1+、自动识别 `CRX_PATH_2025_x64` / `CRX_PATH_2027_x64` SDK，并将 2025 产物输出至 `build/native-2025(-candidate)/CaxaNativeControl.crx`（需本机安装 MSVC v142 x64 + MFC + Windows 10 SDK 编译 `.crx`）。
+> - `caxa_mcp/delivery.py`：未配置 `CAXA_REPORT_PYTHON` 时自动回退到已安装 `reportlab`/`pypdf` 的当前 Python 环境，免手动配置环境变量即可使用轮廓 PDF / 合订功能。
 
 <p align="center">
   <b>面向国产工业 CAD 软件「数码大方 CAXA CAD 电子图板」的 Model Context Protocol (MCP) 服务端。</b><br>
