@@ -13,7 +13,13 @@ if (!(Test-Path -LiteralPath (Split-Path -Parent $output) -PathType Container)) 
     throw 'Create the output directory first.'
 }
 $python = (Resolve-Path -LiteralPath (Join-Path $root '.venv/Scripts/python.exe')).ProviderPath
-$crx = (Resolve-Path -LiteralPath (Join-Path $root 'build/native-2027-candidate/CaxaNativeControl.crx')).ProviderPath
+$crxCandidates = @(
+    (Join-Path $root 'build/native-2025-candidate/CaxaNativeControl.crx'),
+    (Join-Path $root 'build/native-2027-candidate/CaxaNativeControl.crx')
+)
+$crxPath = $crxCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (!$crxPath) { throw 'No candidate CRX found under build/native-2025-candidate or build/native-2027-candidate.' }
+$crx = (Resolve-Path -LiteralPath $crxPath).ProviderPath
 $binary = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($crx))
 if (!$binary.Contains('draw_copy') -or !$binary.Contains('inspect_profile_copy') -or !$binary.Contains('draft_annotations') -or !$binary.Contains('explicit_clear') `
     -or !$binary.Contains('inspect_paper_copy') -or !$binary.Contains('plot_pdf_copy') `

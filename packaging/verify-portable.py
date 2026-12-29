@@ -146,7 +146,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive',type=Path)
     parser.add_argument('--samples',type=Path,required=True)
-    parser.add_argument('--crx',type=Path,default=Path('build/native-2027-candidate/CaxaNativeControl.crx'))
+    default_crx = Path('build/native-2025-candidate/CaxaNativeControl.crx')
+    if not default_crx.is_file():
+        default_crx = Path('build/native-2027-candidate/CaxaNativeControl.crx')
+    parser.add_argument('--crx',type=Path,default=default_crx)
     parser.add_argument('--tools',type=int,required=True)
     parser.add_argument('--commit',required=True)
     parser.add_argument('--excel',action='store_true')
