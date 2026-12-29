@@ -1,7 +1,9 @@
 #include "StdAfx.h"
 #include <sddl.h>
 #include "crxdocman.h"
+#include "crxutcds.h"
 #include <concrt.h>
+#include <cstdio>
 #include <cstdlib>
 #include <process.h>
 #include <string>
@@ -199,7 +201,23 @@ unsigned __stdcall serve(void*) {
     }
     return 0;
 }
+void trace_init(const char* stage, DWORD code = 0) {
+    wchar_t temp[MAX_PATH + 1] = {};
+    DWORD n = GetTempPathW(MAX_PATH, temp);
+    if (!n || n >= MAX_PATH) return;
+    std::wstring logPath = std::wstring(temp) + L"caxa_mcp_crx_trace.log";
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, logPath.c_str(), L"a") == 0 && f) {
+        SYSTEMTIME st = {};
+        GetLocalTime(&st);
+        fprintf(f, "[%02u:%02u:%02u.%03u] pid=%lu %s (code=%lu)\n",
+                st.wHour, st.wMinute, st.wSecond, st.wMilliseconds,
+                GetCurrentProcessId(), stage, code);
+        fclose(f);
+    }
+}
 void stop() {
+    trace_init("stop");
     if (stopping) SetEvent(stopping);
     if (worker) {WaitForSingleObject(worker,INFINITE); CloseHandle(worker); worker=nullptr;} // NOWAIT; worker never waits for the UI
     if (pipe != INVALID_HANDLE_VALUE) {CloseHandle(pipe); pipe=INVALID_HANDLE_VALUE;}
@@ -208,25 +226,39 @@ void stop() {
     UnregisterClassW(kClass,_hdllInstance);
 }
 bool start() {
+    trace_init("start:enter", _hdllInstance ? 1 : 0);
     WNDCLASSW wc = {}; wc.hInstance=_hdllInstance; wc.lpszClassName=kClass; wc.lpfnWndProc=process;
-    if (!RegisterClassW(&wc)) return false;
+    if (!RegisterClassW(&wc)) {
+        DWORD err = GetLastError();
+        trace_init("start:RegisterClassW_failed", err);
+        if (err != ERROR_CLASS_ALREADY_EXISTS) return false;
+    }
     window=CreateWindowExW(0,kClass,L"",0,0,0,0,0,HWND_MESSAGE,nullptr,_hdllInstance,nullptr);
-    if (!window) return false;
+    if (!window) { trace_init("start:CreateWindowExW_failed", GetLastError()); return false; }
     stopping=CreateEventW(nullptr,TRUE,FALSE,nullptr); pipe=create_pipe();
-    if (!stopping || pipe==INVALID_HANDLE_VALUE) return false;
+    if (!stopping || pipe==INVALID_HANDLE_VALUE) { trace_init("start:create_pipe_failed", GetLastError()); return false; }
     worker=reinterpret_cast<HANDLE>(_beginthreadex(nullptr,0,serve,nullptr,0,nullptr));
-    return worker != nullptr;
+    if (!worker) { trace_init("start:beginthreadex_failed", GetLastError()); return false; }
+    trace_init("start:ok");
+    return true;
 }
 }
 class ProbeApp : public AcRxArxApp {
 public:
     AcRx::AppRetCode On_kInitAppMsg(void* p) override {
+        trace_init("On_kInitAppMsg:enter");
         auto rc = AcRxArxApp::On_kInitAppMsg(p);
-        if (rc != AcRx::kRetOK) return rc;
-        try {if (start()) return rc;} catch (...) {}
+        if (rc != AcRx::kRetOK) { trace_init("On_kInitAppMsg:base_failed", static_cast<DWORD>(rc)); return rc; }
+        try {
+            if (start()) {
+                crxutPrintf(L"\n[CAXA-MCP] CRX 1.5 ready (PID=%lu)\n", GetCurrentProcessId());
+                return rc;
+            }
+        } catch (...) { trace_init("On_kInitAppMsg:exception"); }
         stop(); AcRxArxApp::On_kUnloadAppMsg(p); return AcRx::kRetError;
     }
     AcRx::AppRetCode On_kUnloadAppMsg(void* p) override {
+        trace_init("On_kUnloadAppMsg:enter");
         {Concurrency::critical_section::scoped_lock lock(guard); if (phase == Phase::running || pendingCallbacks) return AcRx::kRetError;}
         stop(); return AcRxArxApp::On_kUnloadAppMsg(p);
     }
