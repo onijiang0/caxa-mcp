@@ -27,7 +27,7 @@ class ExbWorkflowTests(TestCase):
     def setUp(self):
         scratch = TemporaryDirectory(prefix="caxa-exb-test-")
         self.addCleanup(scratch.cleanup)
-        self.root = Path(scratch.name)
+        self.root = Path(scratch.name).resolve()
         self.source = self.root / "原图.exb"
         self.source.write_bytes(b"a simulated EXB before editing")
         self.revision = exb._revision(self.source.read_bytes())

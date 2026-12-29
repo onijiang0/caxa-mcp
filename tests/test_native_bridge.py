@@ -36,6 +36,20 @@ class NativeHostTests(unittest.TestCase):
             controller.return_value.matching_processes.assert_not_called()
             exchange.assert_not_called()
 
+    def test_caxa_2025_and_2027_hosts_are_accepted(self):
+        for major in (25, 27):
+            with (
+                self.subTest(major=major),
+                patch.object(native, 'CAXAController') as controller,
+                patch.object(native.Path, 'is_file', return_value=True),
+                patch.object(native.win32api, 'GetFileVersionInfo', return_value={'FileVersionMS': major << 16}),
+            ):
+                controller.return_value.caxa_path = rf'C:\CAXA\20{major}\Bin\CDRAFT_M.exe'
+                controller.return_value.matching_processes.return_value = ([], False)
+                host = native._host()
+                self.assertEqual(host['state'], 'host_not_running')
+                self.assertEqual(host['file_major_version'], major)
+
 
 class BridgeTests(unittest.TestCase):
     def test_real_windows_pipe_restricted_logon_and_utf8_open_receipt(self):
