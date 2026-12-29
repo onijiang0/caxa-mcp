@@ -1,4 +1,5 @@
 """Bind a drawing directory, title policy, optional 2D proofs and index into one publication."""
+import importlib.util
 import io
 import json
 import math
@@ -139,10 +140,19 @@ def _dxf(entities):
 
 
 def _pdf_python():
-    default = Path.home() / '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
-    if (Path(__file__).resolve().parents[1]/'BUILD-INFO.txt').is_file():
-        default = Path(sys.executable)
-    path = Path(os.environ.get('CAXA_REPORT_PYTHON') or default)
+    explicit = os.environ.get('CAXA_REPORT_PYTHON')
+    if explicit:
+        path = Path(explicit)
+    else:
+        default = Path.home() / '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
+        if (Path(__file__).resolve().parents[1]/'BUILD-INFO.txt').is_file():
+            path = Path(sys.executable)
+        elif default.is_file():
+            path = default
+        elif importlib.util.find_spec('reportlab') and importlib.util.find_spec('pypdf'):
+            path = Path(sys.executable)
+        else:
+            path = default
     if not path.is_absolute() or path.suffix.lower() != '.exe' or not path.is_file():
         raise ValueError('Set CAXA_REPORT_PYTHON to a local Python with reportlab and pypdf.')
     return path

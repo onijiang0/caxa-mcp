@@ -59,10 +59,10 @@ def status(host, crx, names):
             reason = '缺少 ezexb 读取组件。'
         elif requirements:
             if not crx.get('plugin_connected') or crx.get('state') != 'ready':
-                reason = {'host_not_running':'请先启动电子图板 2027。', 'plugin_not_connected':'请加载随包 CRX。',
+                reason = {'host_not_running':'请先启动电子图板 2025 / 2027。', 'plugin_not_connected':'请加载随包 CRX。',
                           'installation_not_found':'未找到电子图板，请检查 CAXA_PATH。',
                           'host_not_unique_or_unverified':'未能唯一确认目标图板。',
-                          'unsupported_host_version':'原生功能需要电子图板 2027 x64。'}.get(crx['state'],crx['state'])
+                          'unsupported_host_version':'原生功能需要电子图板 2025 x64 或 2027 x64。'}.get(crx['state'],crx['state'])
             elif not set(requirements).issubset(crx.get('capabilities', [])):
                 reason = '当前插件未声明所需能力，请检查 CRX 版本。'
         actions[action] = {'available': reason is None, 'reason': reason}

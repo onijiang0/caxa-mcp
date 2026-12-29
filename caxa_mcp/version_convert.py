@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from . import batch, exb_workflow as exb, native
 
-# These are the versions exposed by the CAXA 2027 CRX CRxDbExbVersion enum.
+# These are the versions exposed by the CAXA 2025 / 2027 CRX CRxDbExbVersion enum.
 SUPPORTED_EXB_VERSIONS = ("2011", "2013", "2015", "2018", "2022", "2024")
 
 
@@ -35,7 +35,7 @@ def caxa_batch_convert_exb_version(
 
     The first call scans the saved input set and returns ``preview_id``. Repeat the
     exact request with that id to convert into a new output folder. Originals are
-    never overwritten. Conversion is performed by CAXA 2027's official
+    never overwritten. Conversion is performed by CAXA 2025/2027's official
     ``CRxDbDatabase::saveAs(..., CRxDbExbVersion)`` and each output is reopened by
     CRX before publication. The supported target versions are 2011, 2013, 2015,
     2018, 2022 and 2024. ``outcome_unknown`` is never retried automatically.
@@ -43,7 +43,7 @@ def caxa_batch_convert_exb_version(
     target_version = str(target_version).strip()
     if target_version not in SUPPORTED_EXB_VERSIONS:
         raise ValueError(
-            f"Unsupported target_version {target_version!r}; official CAXA 2027 CRX supports "
+            f"Unsupported target_version {target_version!r}; official CAXA 2025/2027 CRX supports "
             + ", ".join(SUPPORTED_EXB_VERSIONS) + "."
         )
     if source not in ("auto", "native_file"):
@@ -129,5 +129,5 @@ def caxa_batch_convert_exb_version(
     for row, staged in zip(rows, staging_rows):
         row.update(output_revision=staged["output_revision"], reopened_by_crx=True, verified=True)
     return {**plan, "state": "batch_verified", "published": True, "converted_count": len(rows),
-            "verification_scope": "official_saveAs_target_requested; reopened_page_metadata_fields_and_bom_in_caxa_2027; source_bytes_unchanged",
+            "verification_scope": "official_saveAs_target_requested; reopened_page_metadata_fields_and_bom_in_caxa_crx; source_bytes_unchanged",
             "target_version_independently_verified": False, "target_application_verified": False}

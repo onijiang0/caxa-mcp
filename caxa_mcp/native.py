@@ -1,4 +1,4 @@
-"""CAXA 2027 CRX document opening and inspection, without a desktop fallback."""
+"""CAXA 2025 / 2027 CRX document opening and inspection, without a desktop fallback."""
 import json
 import math
 from pathlib import Path
@@ -17,6 +17,7 @@ from .caxa_controller import CAXAController
 
 mcp = FastMCP("caxa-native")
 _ZERO = "0" * 32
+SUPPORTED_HOST_MAJOR_VERSIONS = (25, 27)
 
 
 def _key(value):
@@ -37,13 +38,13 @@ def _host():
         major = win32api.GetFileVersionInfo(str(path), '\\')['FileVersionMS'] >> 16
     except pywintypes.error:
         return {**base, 'state': 'host_version_unverified'}
-    if major != 27:
+    if major not in SUPPORTED_HOST_MAJOR_VERSIONS:
         return {**base, 'state': 'unsupported_host_version', 'file_major_version': major}
     pids, unverified = controller.matching_processes()
     if unverified or len(pids) > 1:
-        return {**base, 'state': 'host_not_unique_or_unverified', 'host_running': bool(pids) or None}
+        return {**base, 'state': 'host_not_unique_or_unverified', 'host_running': bool(pids) or None, 'file_major_version': major}
     return {**base, 'host_running': bool(pids), 'pid': pids[0] if pids else None,
-            'state': 'host_found' if pids else 'host_not_running'}
+            'file_major_version': major, 'state': 'host_found' if pids else 'host_not_running'}
 
 
 class PipeFailure(Exception):

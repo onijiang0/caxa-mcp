@@ -53,9 +53,12 @@ class CAXAController:
 
     def _resolve_caxa_path(self, override_path: Optional[str]) -> str:
         """Resolve the executable path of CAXA."""
-        default = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"),
-                               "CAXA", "CAXA CAD", "2027", "Bin", "CDRAFT_M.exe")
-        for path in (override_path, os.environ.get("CAXA_PATH"), default):
+        program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+        defaults = tuple(
+            os.path.join(program_files, "CAXA", "CAXA CAD", year, "Bin", "CDRAFT_M.exe")
+            for year in ("2027", "2025")
+        )
+        for path in (override_path, os.environ.get("CAXA_PATH")):
             if path and os.path.isfile(path):
                 return os.path.abspath(path)
 
@@ -84,6 +87,10 @@ class CAXAController:
         if registered_paths:
             return max(registered_paths)[1]
 
+        for path in defaults:
+            if os.path.isfile(path):
+                return os.path.abspath(path)
+
         app_key = r"Software\Microsoft\Windows\CurrentVersion\App Paths\CDRAFT_M.exe"
         for hkey in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
             try:
@@ -95,7 +102,7 @@ class CAXAController:
             except OSError:
                 pass
 
-        return shutil.which("CDRAFT_M.exe") or default
+        return shutil.which("CDRAFT_M.exe") or defaults[-1]
 
     def matching_processes(self) -> tuple[list[int], bool]:
         """Return PIDs whose executable matches the configured path and flag unverified candidates."""
